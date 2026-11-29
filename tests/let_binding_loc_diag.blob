@@ -1,0 +1,14 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 217
+tests/let_binding_loc_diag.porth:3:9: expected type [INT ind:0] but got [PTR ind:0]
+     a b + drop
+         ^
+tests/let_binding_loc_diag.porth:3:7: argument of type [PTR ind:0] produced here
+     a b + drop
+       ^
+

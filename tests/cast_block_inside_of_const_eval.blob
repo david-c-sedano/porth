@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 109
+tests/cast_block_inside_of_const_eval.porth:10:6: procedure does not match contract
+ proc main in
+      ^^^^
+

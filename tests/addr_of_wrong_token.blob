@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 117
+tests/addr_of_wrong_token.porth:2:13: expected procedure name after `addr-of`
+     addr-of 123 drop
+             ^^^
+

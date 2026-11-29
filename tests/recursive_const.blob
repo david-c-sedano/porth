@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 103
+tests/recursive_const.porth:1:9: unknown word while evaluating a `const`
+ const N N 1 + end
+         ^
+

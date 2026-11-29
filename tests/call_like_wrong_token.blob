@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 120
+tests/call_like_wrong_token.porth:2:15: expected procedure name after `call-like`
+     call-like 123
+               ^^^
+

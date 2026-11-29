@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 99
+tests/end_cant_close_error.porth:2:11: invalid block closed by `end`
+     while end
+           ^^^
+

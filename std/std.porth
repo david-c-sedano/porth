@@ -1,0 +1,90 @@
+
+include "core.porth"
+
+const HOST_EXIT        0 end
+const HOST_WRITE       1 end
+const HOST_SLEEP       2 end
+const HOST_IS_TERMINAL 3 end
+const HOST_RAW_MODE    4 end
+const HOST_POLL_CHAR   5 end
+
+const stdout 1 end
+const stderr 2 end
+
+// CLI SYSCALLS
+inline proc exit int in
+    HOST_EXIT syscall1 drop
+end
+
+inline proc puts int ptr in
+    stdout HOST_WRITE syscall3 drop
+end
+
+inline proc eputs int ptr in
+    stderr HOST_WRITE syscall3 drop
+end
+
+inline proc sleep-ms int in
+    HOST_SLEEP syscall1 drop
+end
+
+inline proc terminal? -- bool in
+    HOST_IS_TERMINAL syscall0 cast(bool)
+end
+
+inline proc terminal-raw bool in
+    HOST_RAW_MODE syscall1 drop
+end
+
+inline proc poll-char -- int in
+    HOST_POLL_CHAR syscall0
+end
+
+// RANDOM NUMBERS
+var rand-state int end
+
+inline proc srand int in
+    rand-state !
+end
+
+// Stolen from https://en.wikipedia.org/wiki/Linear_congruential_generator
+// Using the values of MMIX by Donald Knuth
+const RAND_A 6364136223846793005 end
+const RAND_C 1442695040888963407 end
+
+inline proc rand -- int in
+    rand-state @
+    RAND_A *
+    RAND_C +
+    dup
+    rand-state !
+end
+
+// OTHER STUFF 
+proc putu int in
+    memory digits 32 end
+
+    dup 0 = if
+        drop 
+        "0" puts
+        return
+    end
+
+    0 while over 0 != do
+        let n k in 
+            n 10 divmod
+            '0' + 31 k - digits +ptr !8
+            k 1 + 
+        end
+    end
+
+    let _ k in
+        k 32 k - digits +ptr puts 
+    end
+end
+
+proc putch int in
+    memory ch 1 end
+    ch !8
+    1 ch puts
+end

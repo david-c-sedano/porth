@@ -1,0 +1,4 @@
+proc main in
+    call-like 123
+end
+

@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 117
+tests/memory_definition_unsupported_keyword.porth:2:3: unsupported while evaluating `const` [IF]
+   if true do
+   ^^
+

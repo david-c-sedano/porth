@@ -1,0 +1,10 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 72
+tests/no_include_file_error.porth:5:1: expected string after `include`
+
+

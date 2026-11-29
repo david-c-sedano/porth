@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 117
+tests/include_file_not_found_error.porth:1:1: nonexistent file `deez_nuts.porth`
+ include "deez_nuts.porth"
+ ^^^^^^^
+

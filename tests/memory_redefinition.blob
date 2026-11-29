@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 80
+tests/memory_redefinition.porth:2:8: redefinition
+ memory xs 420 end
+        ^^
+

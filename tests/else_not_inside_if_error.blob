@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 79
+tests/else_not_inside_if_error.porth:4:5: unmatched `else`
+     else
+     ^^^^
+

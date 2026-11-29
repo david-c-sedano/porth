@@ -1,0 +1,3 @@
+proc main in
+    call-like console.log
+end

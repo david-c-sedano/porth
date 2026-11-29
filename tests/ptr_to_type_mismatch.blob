@@ -1,0 +1,14 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 213
+tests/ptr_to_type_mismatch.porth:14:8: expected type [INT ind:1] but got [BOOL ind:1]
+   flag foo
+        ^^^
+tests/ptr_to_type_mismatch.porth:14:3: argument of type [BOOL ind:1] produced here
+   flag foo
+   ^^^^
+

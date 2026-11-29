@@ -1,0 +1,5 @@
+proc main in
+    10 dup 20 +
+    print
+    print
+end

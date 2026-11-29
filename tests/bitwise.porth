@@ -1,0 +1,15 @@
+include "std.porth"
+
+proc main in
+  1 3 shl print
+  "------------------------------\n" puts
+  32 3 shr print
+  "------------------------------\n" puts
+  1 2 or print
+  "------------------------------\n" puts
+  1 2 and print
+  "------------------------------\n" puts
+  0 not 1 + print
+  "------------------------------\n" puts
+  1234 not print
+end

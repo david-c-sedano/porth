@@ -1,0 +1,7 @@
+proc main in
+    10 peek x in
+        20 +
+        x print
+        print
+    end
+end

@@ -1,0 +1,10 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 91
+tests/no_proc_name_error.porth:5:1: expected word for procedure name but got token: [EOF]
+
+

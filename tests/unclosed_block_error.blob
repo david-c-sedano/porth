@@ -1,0 +1,9 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 60
+unclosed block at EOF of `tests/unclosed_block_error.porth`
+

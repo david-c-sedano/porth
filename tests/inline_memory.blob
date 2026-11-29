@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 116
+tests/inline_memory.porth:2:10: local memory is not allowed in inline procedures
+   memory bar 69 end
+          ^^^
+

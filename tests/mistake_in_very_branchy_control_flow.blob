@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 113
+tests/mistake_in_very_branchy_control_flow.porth:3:6: procedure does not match contract
+ proc main in
+      ^^^^
+

@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 127
+tests/memory_single_number.porth:1:14: expected ONE result while evaluating `const`, got 0
+ memory hello end
+              ^^^
+

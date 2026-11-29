@@ -1,0 +1,7 @@
+include "std.porth"
+
+proc main in
+    if do
+       "test\n" puts
+    end
+end

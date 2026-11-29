@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 93
+tests/memory_redefinition_of_proc.porth:2:8: redefinition
+ memory hello 69 end
+        ^^^^^
+

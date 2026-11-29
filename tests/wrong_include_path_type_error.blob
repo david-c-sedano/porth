@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 101
+tests/wrong_include_path_type_error.porth:1:9: expected string after `include`
+ include 1
+         ^
+

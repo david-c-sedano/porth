@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 71
+tests/do_without_while.porth:4:8: unmatched `do`
+     if do
+        ^^
+

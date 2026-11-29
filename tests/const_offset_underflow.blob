@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 120
+tests/const_offset_underflow.porth:1:12: expected value on stack for `offset`
+ const name offset end
+            ^^^^^^
+

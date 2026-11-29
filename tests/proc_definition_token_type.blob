@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 133
+tests/proc_definition_token_type.porth:1:12: unexpected token [STR] in procedure contract
+ proc wrong "int" in end
+            ^^^^^
+

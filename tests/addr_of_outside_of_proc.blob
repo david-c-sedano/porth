@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 88
+tests/addr_of_outside_of_proc.porth:7:1: not allowed at toplevel
+ addr-of main
+ ^^^^^^^
+

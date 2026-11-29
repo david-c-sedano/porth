@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 131
+tests/call_like_non_existing.porth:2:15: nonexistant procedure `console.log`
+     call-like console.log
+               ^^^^^^^^^^^
+

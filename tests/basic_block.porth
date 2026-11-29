@@ -1,0 +1,8 @@
+proc main in
+    10 20
+    1 1 = if
+        swap
+    end
+    print
+    print
+end

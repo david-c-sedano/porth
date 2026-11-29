@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 128
+tests/unfinished_escape.porth:1:1: INVALID token (BROTIP: likely either an unclosed string or invalid escape character)
+ "\
+ ^^
+

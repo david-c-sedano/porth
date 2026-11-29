@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 125
+tests/memory_definition_stack_underflow.porth:1:11: stack underflow while evaluating a `const`
+ memory xs + end
+           ^
+

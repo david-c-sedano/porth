@@ -1,0 +1,1 @@
+include "./tests/self_including_file.porth"

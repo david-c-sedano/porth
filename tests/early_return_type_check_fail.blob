@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 115
+tests/early_return_type_check_fail.porth:3:6: procedure does not match contract
+ proc foo -- int bool in
+      ^^^
+

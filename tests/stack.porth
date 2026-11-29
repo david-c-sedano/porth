@@ -1,0 +1,28 @@
+include "./std/std.porth"
+
+proc main in
+  10 20 30 print print print
+  10 print 20 print 30 print
+  "------------------------------\n" puts
+  "Hello, World\n" puts
+  "Привет, Мир!\n" puts
+  "Hello, \"World\"\n" puts
+  "------------------------------\n" puts
+  'E' print
+  "------------------------------\n" puts
+  420 dup dup print print print
+  69 dup print dup print print
+  "------------------------------\n" puts
+  69 420 over over print print print print
+  "------------------------------\n" puts
+  69 420 swap print print
+  "------------------------------\n" puts
+  69 420 drop print
+  "------------------------------\n" puts
+  69 420 over print drop drop
+  "------------------------------\n" puts
+  1234567890987654321 print
+  "------------------------------\n" puts
+  1 2 3 print print print
+  1 2 3 rot print print print
+end

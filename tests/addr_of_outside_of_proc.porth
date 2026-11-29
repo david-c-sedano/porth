@@ -1,0 +1,7 @@
+include "std.porth"
+
+proc main in
+  "What's that thing doing down there?\n" puts
+end
+
+addr-of main

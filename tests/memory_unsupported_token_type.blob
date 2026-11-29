@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 139
+tests/memory_unsupported_token_type.porth:1:14: unsupported while evaluating `const` [STR]
+ memory hello "world" end
+              ^^^^^^^
+

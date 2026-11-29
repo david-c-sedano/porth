@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 129
+tests/not_enough_arguments.porth:1:14: stack underflow during checking, expected [INT ind:0]
+ proc main in + end
+              ^
+

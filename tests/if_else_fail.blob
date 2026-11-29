@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 1
+:b stdout 0
+
+:b stderr 150
+tests/if_else_fail.porth:2:37: stack is not the same after a branch
+   34 35 + 69 = if 69 print else 420 end
+                                     ^^^
+

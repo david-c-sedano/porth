@@ -1,0 +1,9 @@
+proc double int -- int in
+    dup +
+end
+
+proc main in
+    100 200 300
+    double
+    print print print
+end
