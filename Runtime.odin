@@ -7,19 +7,19 @@ import "core:time"
 import "core:sys/posix"
 import "core:sys/windows"
 
+Syscall :: enum u64 {
+    EXIT        = 0,
+    WRITE       = 1,
+    SLEEP       = 2,
+    IS_TERMINAL = 3,
+    RAW_MODE    = 4,
+    POLL_CHAR   = 5,
+}
+
 basic_syscall_handler :: proc "sysv" (jit: ^x86_Jit, number: u64, args: [^]u64, count: u64) -> u64 {
 
-    Host_Call :: enum u64 {
-        EXIT        = 0,
-        WRITE       = 1,
-        SLEEP       = 2,
-        IS_TERMINAL = 3,
-        RAW_MODE    = 4,
-        POLL_CHAR   = 5,
-    }
-
-    context = runtime.default_context()
-    switch Host_Call(number) {
+    context = jit.odin_ctx 
+    switch Syscall(number) {
     case .EXIT:
         if count != 1 {
             return HOST_ERROR

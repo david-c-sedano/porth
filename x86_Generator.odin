@@ -58,6 +58,7 @@ x86_Jit :: struct {
 
     syscall: proc "sysv" (jit: ^x86_Jit, number: u64, args: [^]u64, count: u64) -> u64,
     print: proc "sysv" (jit: ^x86_Jit, value: u64),
+    odin_ctx: runtime.Context,
 }
 
 // register that holds the JIT

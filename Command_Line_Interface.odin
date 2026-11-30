@@ -158,6 +158,8 @@ when CMD_LINE {
             free_all(context.temp_allocator)
             defer nuke_x86_exe(jit)
 
+            /* fresh odin ctx */
+            jit.odin_ctx = runtime.default_context()
             /*  pass args
                 NOTE: this does NOT give the program name as the first element of `argv`
                 but this is a JIT system so there is no executable name? just pass the source file name maybe?
