@@ -15,7 +15,6 @@ import "core:sys/posix"
 import "core:sys/windows"
 
 CMD_LINE :: #config(CMD_LINE, false)
-HOST_ERROR :: ~u64(0)
 
 when CMD_LINE {
     main :: proc() {

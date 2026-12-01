@@ -15,6 +15,7 @@ Syscall :: enum u64 {
     RAW_MODE    = 4,
     POLL_CHAR   = 5,
 }
+SYS_ERROR :: ~u64(0)
 
 basic_syscall_handler :: proc "sysv" (jit: ^x86_Jit, number: u64, args: [^]u64, count: u64) -> u64 {
 
@@ -22,23 +23,23 @@ basic_syscall_handler :: proc "sysv" (jit: ^x86_Jit, number: u64, args: [^]u64, 
     switch Syscall(number) {
     case .EXIT:
         if count != 1 {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         restore_terminal()
         os.exit(int(transmute(i64) args[0]))
 
     case .WRITE:
         if count != 3 {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         fd := args[0]
         ptr := cast([^]u8) uintptr(args[1])
         size := args[2]
         if size > u64(max(int)) {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         if ptr == nil && size != 0 { 
-            return HOST_ERROR
+            return SYS_ERROR
         }
 
         file: ^os.File
@@ -46,7 +47,7 @@ basic_syscall_handler :: proc "sysv" (jit: ^x86_Jit, number: u64, args: [^]u64, 
         case 1: file = os.stdout
         case 2: file = os.stderr
         // no writing to file system for now!
-        case: return HOST_ERROR
+        case: return SYS_ERROR
         }
 
         if size == 0 { 
@@ -54,43 +55,43 @@ basic_syscall_handler :: proc "sysv" (jit: ^x86_Jit, number: u64, args: [^]u64, 
         }
         n, err := os.write(file, ptr[:int(size)])
         if err != nil { 
-            return HOST_ERROR
+            return SYS_ERROR
         }
         return u64(n)
 
     case .SLEEP:
         if count != 1 {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         ms := args[0]
         if ms > u64(max(i64)) / u64(time.Millisecond) {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         time.sleep(time.Duration(ms) * time.Millisecond)
         return 0
 
     case .IS_TERMINAL:
         if count != 0 {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         return u64(is_terminal())
 
     case .RAW_MODE:
         if count != 1 {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         if !terminal_raw(args[0] != 0) {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         return 0
 
     case .POLL_CHAR:
         if count != 0 {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         return poll_char()
 
-    case: return HOST_ERROR
+    case: return SYS_ERROR
     }
 }
 
@@ -130,15 +131,15 @@ when ODIN_OS == .Linux {
 
     poll_char :: proc() -> u64 {
         if !raw_enabled {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         buf: [1]u8
         n := posix.read(posix.STDIN_FILENO, raw_data(buf[:]), 1)
         if n != 1 {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         if buf[0] > 127 {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         return u64(buf[0])
     }
@@ -189,7 +190,7 @@ when ODIN_OS == .Windows {
 
     poll_char :: proc() -> u64 {
         if !raw_enabled {
-            return HOST_ERROR
+            return SYS_ERROR
         }
         stdin := windows.GetStdHandle(windows.STD_INPUT_HANDLE)
 
@@ -197,13 +198,13 @@ when ODIN_OS == .Windows {
             event: windows.INPUT_RECORD
             count: u32
             if !windows.PeekConsoleInputW(stdin, &event, 1, &count) {
-                return HOST_ERROR
+                return SYS_ERROR
             }
             if count == 0 {
-                return HOST_ERROR
+                return SYS_ERROR
             }
             if !windows.ReadConsoleInputW(stdin, &event, 1, &count) {
-                return HOST_ERROR
+                return SYS_ERROR
             }
 
             if event.EventType != .KEY_EVENT {
