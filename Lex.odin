@@ -182,6 +182,7 @@ lex :: proc "contextless" (source: string, lexer: ^Lexer) {
                     return .STR, strings.to_string(b), i
                 }
 
+                // NOTE: probably don't have to call `unescape` in raw strings but w/e
                 if c == '\\' && quote != '`' {
                     if i+1 >= len(source) {
                         return .INVALID, "", len(source)
