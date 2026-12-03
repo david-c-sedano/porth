@@ -153,7 +153,7 @@ lex :: proc "contextless" (source: string, lexer: ^Lexer) {
             return
         }
 
-    case '"','\'':
+    case '"','\'','`':
         
         unescape :: proc "contextless" (
             source: string, lexer: ^Lexer
@@ -164,7 +164,7 @@ lex :: proc "contextless" (source: string, lexer: ^Lexer) {
             i := 1
             for i < len(source) {
                 c := source[i]
-                if c == '\n' {
+                if c == '\n' && quote != '`' {
                     return .INVALID, "", i
                 }
                 if c == quote {
@@ -182,7 +182,7 @@ lex :: proc "contextless" (source: string, lexer: ^Lexer) {
                     return .STR, strings.to_string(b), i
                 }
 
-                if c == '\\' {
+                if c == '\\' && quote != '`' {
                     if i+1 >= len(source) {
                         return .INVALID, "", len(source)
                     }
@@ -212,8 +212,16 @@ lex :: proc "contextless" (source: string, lexer: ^Lexer) {
         token.source = lexer.entire_source
         token.start = start
         lexer.offset += n
-        lexer.column += n
+        for i in 0..<n {
+            if source[i] == '\n' {
+                lexer.line += 1
+                lexer.column = 1
+            } else {
+                lexer.column += 1
+            }
+        }
         token.end = lexer.cursor
+
         #partial switch kind {
         case .CHAR:
             token.as_u8 = value[0]
