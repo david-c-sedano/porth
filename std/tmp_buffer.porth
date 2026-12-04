@@ -6,6 +6,8 @@ const TMP_CAP 8 1024 * 1024 * end
 memory tmp-start TMP_CAP end
 var tmp-size int end
 
+const PUTU_BUFFER_CAP 32 end
+
 proc memcpy
   int // size
   ptr // src
@@ -112,4 +114,31 @@ end
 
 inline proc tmp-str-append int ptr in
     tmp-append drop
+end
+
+proc tmp-utos
+  int
+  --
+  int ptr
+in
+  memory buffer sizeof(ptr) end
+  PUTU_BUFFER_CAP tmp-alloc buffer !ptr
+
+  dup 0 = if
+    drop
+    buffer @ptr PUTU_BUFFER_CAP ptr+ 1 ptr-
+    '0' over !64
+    1 swap
+  else
+    buffer @ptr PUTU_BUFFER_CAP ptr+
+    while over 0 != do
+      1 ptr- dup rot
+      10 divmod
+      rot swap '0' + swap !8 swap
+    end
+
+    swap drop
+
+    dup buffer @ptr PUTU_BUFFER_CAP ptr+ swap ptr-diff swap
+  end
 end
