@@ -1,0 +1,277 @@
+
+include "core.porth"
+
+const Str.count sizeof(u64) offset end
+const Str.data sizeof(ptr) offset end
+const sizeof(Str) reset end
+
+inline proc str-null -- int ptr in 0 NULL end
+inline proc str-drop int ptr in drop drop end
+
+proc ?space int -- bool in
+  let x in
+    x ' '  =
+    x '\n' = lor
+    x '\r' = lor
+  end
+end
+
+inline proc ?digit int -- bool in
+  let x in
+    x '0' >=
+    x '9' <=
+    land
+  end
+end
+
+inline proc ?alpha int -- bool in
+  let x in
+    x 'a' >=
+    x 'z' <=
+    land
+
+    x 'A' >=
+    x 'Z' <=
+    land
+
+    lor
+  end
+end
+
+inline proc ?alnum int -- bool in
+  let x in
+    x ?digit
+    x ?alpha
+    lor
+  end
+end
+
+inline proc @Str ptr -- int ptr in
+  let s in
+    s Str.count ptr+ @int
+    s Str.data ptr+ @ptr
+  end
+end
+
+inline proc !Str int ptr ptr in
+  let n s p in
+    n p Str.count ptr+ !int
+    s p Str.data ptr+ !ptr
+  end
+end
+
+inline proc ?str-empty ptr -- bool in
+  Str.count ptr+
+  @64
+  0 =
+end
+
+proc streq
+  int ptr
+  int ptr
+  --
+  bool
+in
+  let n s1 m s2 in
+    n m != if false return end
+
+    n s1 s2
+    while peek n _ _ in n 0 > end do
+      let n s1 s2 in
+        s1 @8 s2 @8 != if false return end
+
+        n  1 -
+        s1 1 ptr+
+        s2 1 ptr+
+      end
+    end
+
+    let _ _ _ in true end
+  end
+end
+
+proc str-starts-with
+  int ptr // prefix
+  int ptr // input
+  --
+  bool
+in
+  let pn ps n s in
+    pn n <= if
+      pn ps s
+      while
+        peek pn ps s in
+          pn 0 > if ps @8 s @8 = else false end
+        end
+      do
+        let pn ps s in
+          pn 1 -
+          ps 1 ptr+
+          s  1 ptr+
+        end
+      end
+      let pn _ _ in pn 0 <= end
+    else false end
+  end
+end
+
+inline proc str-chop-one-left ptr in
+   dup Str.count ptr+ dec64
+       Str.data ptr+ inc64
+end
+
+inline proc str-chop-one-right ptr in
+  Str.count ptr+ dec64
+end
+
+proc str-trim-left ptr in // input --
+  while
+    dup Str.count ptr+ @int 0 > if
+      dup Str.data ptr+ @ptr @8 ?space
+    else false end
+  do
+    dup str-chop-one-left
+  end
+  drop
+end
+
+proc str-chop-by-predicate
+  addr // predicate
+  ptr // dst
+  ptr // src
+in
+  memory predicate sizeof(addr) end
+  rot predicate !addr
+  over over Str.data ptr+ @ptr swap Str.data ptr+ !ptr
+  over 0 swap Str.count ptr+ !int
+  while
+    dup Str.count ptr+ @int 0 > if
+       dup Str.data ptr+ @ptr @8 predicate @addr call-like ?space lnot
+    else false end
+  do
+    dup str-chop-one-left
+    swap dup Str.count ptr+ inc64 swap
+  end
+  dup Str.count ptr+ @int 0 > if
+    dup str-chop-one-left
+  end
+  drop drop
+end
+
+proc str-chop-by-delim
+  int // delim
+  ptr // dst
+  ptr // src
+in
+  memory delim sizeof(u64) end
+  rot delim !64
+  over over Str.data ptr+ @ptr swap Str.data ptr+ !ptr
+  over 0 swap Str.count ptr+ !int
+  while
+    dup Str.count ptr+ @int 0 > if
+       dup Str.data ptr+ @ptr @8 delim @64 !=
+    else false end
+  do
+    dup str-chop-one-left
+    swap dup Str.count ptr+ inc64 swap
+  end
+  dup Str.count ptr+ @int 0 > if
+    dup str-chop-one-left
+  end
+  drop drop
+end
+
+proc str-chop-by-delim-2
+  int ptr  // input str
+  int      // delim
+  --
+  int ptr  // rest
+  int ptr  // prefix
+in
+  let n s1 delim in
+    0 s1
+    while
+      peek i s2 in
+        i n < if
+          s2 @8 delim !=
+        else false end
+      end
+    do
+      let i s2 in
+        i  1 +
+        s2 1 ptr+
+      end
+    end
+
+    let i s2 in
+      i n < if
+        n i - 1 -
+        s2    1 ptr+
+      else
+        n i -
+        s2
+      end
+      i s1
+    end
+  end
+end
+
+proc str-rfind
+  int ptr
+  int
+  --
+  int
+in
+  memory needle sizeof(int) end
+  needle !int
+
+  memory str sizeof(Str) end
+  str !Str
+
+  0
+  while
+    dup str Str.count ptr+ @int < if
+      str Str.count ptr+ @int over - 1 -
+      str Str.data ptr+ @ptr swap ptr+
+      @8 needle @int !=
+    else false end
+  do
+    1 +
+  end
+
+  dup str Str.count ptr+ @int < if
+    str Str.count ptr+ @int swap - 1 -
+  else
+    drop 0 1 -
+  end
+end
+
+// C STRINGS
+proc cstrlen ptr -- int in
+  dup
+  while dup @8 0 != do 1 ptr+ end
+  swap ptr-diff
+end
+
+inline proc cstr-to-str ptr -- int ptr in dup cstrlen swap end
+
+proc cstreq ptr ptr -- bool in
+  while
+    peek s1 s2 in
+      s1 @8 0 != s2 @8 0 != land if
+         s1 @8 s2 @8 =
+      else false end
+    end
+  do
+    let s1 s2 in
+      s1 1 ptr+
+      s2 1 ptr+
+    end
+  end
+
+  let s1 s2 in
+    s1 @8 0 =
+    s2 @8 0 =
+    land
+  end
+end

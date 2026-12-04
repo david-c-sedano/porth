@@ -1,0 +1,115 @@
+
+include "core.porth"
+
+// 8MB of temporary scratch buffer
+const TMP_CAP 8 1024 * 1024 * end
+memory tmp-start TMP_CAP end
+var tmp-size int end
+
+proc memcpy
+  int // size
+  ptr // src
+  ptr // dst
+  --
+  ptr // dst
+in
+  peek result in
+    while peek n _ _ in n 8 >= end do
+      let n src dst in
+        src @64 dst !64
+        n 8 -
+        src 8 ptr+
+        dst 8 ptr+
+      end
+    end
+    while peek n _ _ in n 0 > end do
+      let n src dst in
+        src @8 dst !8
+        n 1 -
+        src 1 ptr+
+        dst 1 ptr+
+      end
+    end
+    let _ _ _ in result end
+  end
+end
+
+proc memset
+  int // size
+  int // byte
+  ptr // data
+  --
+  ptr // data
+in
+  peek result in
+    let n v p in
+      n
+      v 255 and
+      peek w in
+        8 shl w or
+        8 shl w or
+        8 shl w or
+        8 shl w or
+        8 shl w or
+        8 shl w or
+        8 shl w or
+      end
+      p
+    end
+    while peek n _ _ in n 8 >= end do
+      let n v p in
+        v p !64
+        n 8 -
+        v
+        p 8 ptr+
+      end
+    end
+    while peek n _ _ in n 0 > end do
+      let n v p in
+        v p !8
+        n 1 -
+        v
+        p 1 ptr+
+      end
+    end
+    let _ _ _ in result end
+  end
+end
+
+inline proc tmp-clean in 0 tmp-size ! end
+inline proc tmp-end -- ptr in tmp-start tmp-size @ ptr+ end
+inline proc tmp-rewind ptr in tmp-start ptr-diff tmp-size ! end
+
+proc tmp-alloc
+  int
+  --
+  ptr // result
+in
+  dup tmp-size @ + TMP_CAP > if
+    // manually inline the `eputs` and `exit` call, it's fine....
+    here 2 1 syscall3 drop 
+    "`tmp_buffer.porth` overflow. Buy more RAM." 2 1 syscall3 drop
+    1 0 syscall1 drop
+  end
+
+  dup 0 tmp-end memset
+  tmp-size @ rot + tmp-size !
+end
+
+inline proc tmp-str-to-cstr int ptr -- ptr in over 1 + tmp-alloc memcpy end
+inline proc tmp-append int ptr -- ptr in over tmp-alloc memcpy end
+inline proc tmp-append-ptr ptr in
+  sizeof(ptr) tmp-alloc !ptr
+end
+
+inline proc tmp-str-begin -- ptr in
+    tmp-end
+end
+
+inline proc tmp-str-end ptr -- int ptr in
+    dup tmp-end swap ptr-diff swap
+end
+
+inline proc tmp-str-append int ptr in
+    tmp-append drop
+end

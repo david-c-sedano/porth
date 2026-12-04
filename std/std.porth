@@ -88,3 +88,4 @@ proc putch int in
     ch !8
     1 ch puts
 end
+
