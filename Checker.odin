@@ -116,6 +116,13 @@ enqueue :: proc(ch: ^Checker, ip: int, snap: Snapshot) -> bool {
 }
 
 type_check_program :: proc(ch: ^Checker) -> bool {
+    // Kind of a sucky message and this is a sucky place to put it, 
+    // but whatever, it'd only happen if you are doing weird embedded thing
+    if len(ch.blocc_stack) != 0 {
+        log.errorf("unclosed toplevel Porth block")
+        return false 
+    }
+
     main: ^Proc
     for i in 0..<len(ch.procs) {
         if ch.procs[i].name == "main" {
@@ -133,6 +140,7 @@ type_check_program :: proc(ch: ^Checker) -> bool {
         )
         return false
     }
+
     ch.snapshots = make([]Snapshot, len(ch.ops), ch.allocator)
     for i in 0..<len(ch.procs) {
         if !type_check_proc(ch, &ch.procs[i]) {
