@@ -115,6 +115,21 @@ in
   end
 end
 
+proc str-ends-with
+  int ptr // suffix
+  int ptr // input
+  --
+  bool
+in
+  let sn ss n s in
+    sn n <= if
+      sn ss
+      sn s n sn - ptr+
+      streq
+    else false end
+  end
+end
+
 inline proc str-chop-one-left ptr in
    dup Str.count ptr+ dec64
        Str.data ptr+ inc64
