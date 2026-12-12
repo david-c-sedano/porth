@@ -1,0 +1,193 @@
+include "std.porth"
+include "string.porth"
+
+var test-failures int end
+
+proc check bool int ptr in
+    let ok n s in
+        n s puts
+        ok if
+            ": OK\n" puts
+        else
+            ": FAIL\n" puts
+            test-failures @ 1 + test-failures !
+        end
+    end
+end
+
+proc test-characters in
+    ' ' ?space "space" check
+    '\n' ?space "newline" check
+    '\r' ?space "carriage return" check
+    // Current ?space recognizes only space, LF and CR.
+    9 ?space lnot "tab is not space" check
+    'x' ?space lnot "non-space" check
+    '0' ?digit '9' ?digit land "digit endpoints" check
+    '/' ?digit lnot ':' ?digit lnot land "digit boundaries" check
+    'a' ?alpha 'z' ?alpha land "lowercase endpoints" check
+    'A' ?alpha 'Z' ?alpha land "uppercase endpoints" check
+    '@' ?alpha lnot '[' ?alpha lnot land "uppercase boundaries" check
+    '`' ?alpha lnot '{' ?alpha lnot land "lowercase boundaries" check
+    '0' ?alnum 'Z' ?alnum land "alphanumeric" check
+    '_' ?alnum lnot "underscore is not alphanumeric" check
+end
+
+proc test-equality in
+    "hello" "hello" streq "equal strings" check
+    "hello" "Hello" streq lnot "case sensitive" check
+    "hello" "hell" streq lnot "different lengths" check
+    "abc" "abd" streq lnot "last byte differs" check
+    "abc" "xbc" streq lnot "first byte differs" check
+    "" "" streq "empty equality" check
+    str-null "" streq "null equals empty" check
+    str-null "a" streq lnot "null not nonempty" check
+end
+
+proc test-affixes in
+    "pre" "prefix" str-starts-with "matching prefix" check
+    "fix" "prefix" str-starts-with lnot "wrong prefix" check
+    "prefix" "pre" str-starts-with lnot "prefix too long" check
+    "abc" "abc" str-starts-with "whole string prefix" check
+    "" "abc" str-starts-with "empty prefix" check
+    "" "" str-starts-with "empty prefix and input" check
+    "a" "" str-starts-with lnot "prefix on empty input" check
+    ".porth" "main.porth" str-ends-with "matching suffix" check
+    "main" "main.porth" str-ends-with lnot "wrong suffix" check
+    "long" "lo" str-ends-with lnot "suffix too long" check
+    "abc" "abc" str-ends-with "whole string suffix" check
+    "" "abc" str-ends-with "empty suffix" check
+    "" "" str-ends-with "empty suffix and input" check
+    "a" "" str-ends-with lnot "suffix on empty input" check
+end
+
+proc test-views in
+    memory src sizeof(Str) end
+    "abc" src !Str
+    src @Str "abc" streq "Str round trip" check
+    src ?str-empty lnot "nonempty Str" check
+    src str-chop-one-left
+    src @Str "bc" streq "chop left" check
+    src str-chop-one-right
+    src @Str "b" streq "chop right" check
+    src str-chop-one-right
+    src ?str-empty "chop to empty" check
+    str-null src !Str
+    src ?str-empty "null Str" check
+    src Str.data ptr+ @ptr NULL ptr= "null Str data" check
+    " \n\r  hello " src !Str
+    src str-trim-left
+    src @Str "hello " streq "trim left only" check
+    " \r\n" src !Str
+    src str-trim-left
+    src ?str-empty "trim all whitespace" check
+    str-null src !Str
+    src str-trim-left
+    src ?str-empty "trim empty" check
+    "plain" src !Str
+    src str-trim-left
+    src @Str "plain" streq "trim without whitespace" check
+end
+
+proc test-delimiter in
+    memory src sizeof(Str) end
+    memory dst sizeof(Str) end
+    "one,,three," src !Str
+    ',' dst src str-chop-by-delim
+    dst @Str "one" streq "chop first field" check
+    src @Str ",three," streq "chop first remainder" check
+    ',' dst src str-chop-by-delim
+    dst ?str-empty "chop consecutive delimiter" check
+    src @Str "three," streq "chop consecutive remainder" check
+    ',' dst src str-chop-by-delim
+    dst @Str "three" streq "chop last field" check
+    src ?str-empty "chop trailing delimiter" check
+    ',' dst src str-chop-by-delim
+    dst ?str-empty src ?str-empty land "chop empty source" check
+    "abc" src !Str
+    ',' dst src str-chop-by-delim
+    dst @Str "abc" streq src ?str-empty land "chop absent delimiter" check
+    ",abc" src !Str
+    ',' dst src str-chop-by-delim
+    dst ?str-empty src @Str "abc" streq land "chop leading delimiter" check
+end
+
+proc test-delimiter-2 in
+    "a:b:c" ':' str-chop-by-delim-2
+    let rn rp pn pp in
+        pn pp "a" streq rn rp "b:c" streq land "split first delimiter" check
+    end
+    "abc" ':' str-chop-by-delim-2
+    let rn rp pn pp in
+        pn pp "abc" streq rn 0 = land "split missing delimiter" check
+    end
+    ":abc" ':' str-chop-by-delim-2
+    let rn rp pn pp in
+        pn 0 = rn rp "abc" streq land "split leading delimiter" check
+    end
+    "abc:" ':' str-chop-by-delim-2
+    let rn rp pn pp in
+        pn pp "abc" streq rn 0 = land "split trailing delimiter" check
+    end
+    "" ':' str-chop-by-delim-2
+    let rn rp pn pp in
+        rn 0 = pn 0 = land "split empty" check
+    end
+end
+
+proc test-comma? int -- bool in ',' = end
+
+proc test-predicate in
+    memory src sizeof(Str) end
+    memory dst sizeof(Str) end
+    "one two" src !Str
+    addr-of ?space dst src str-chop-by-predicate
+    dst @Str "one" streq src @Str "two" streq land "chop by whitespace predicate" check
+    "one,two" src !Str
+    addr-of test-comma? dst src str-chop-by-predicate
+    dst @Str "one" streq src @Str "two" streq land "chop by custom predicate" check
+    ",abc" src !Str
+    addr-of test-comma? dst src str-chop-by-predicate
+    dst ?str-empty src @Str "abc" streq land "predicate matches first byte" check
+    "abc" src !Str
+    addr-of test-comma? dst src str-chop-by-predicate
+    dst @Str "abc" streq src ?str-empty land "predicate never matches" check
+    str-null src !Str
+    addr-of test-comma? dst src str-chop-by-predicate
+    dst ?str-empty src ?str-empty land "predicate on empty input" check
+end
+
+proc test-rfind in
+    "banana" 'a' str-rfind 5 = "rfind repeated character" check
+    "banana" 'b' str-rfind 0 = "rfind first byte" check
+    "banana" 'n' str-rfind 4 = "rfind middle byte" check
+    "banana" 'z' str-rfind 0 1 - = "rfind missing character" check
+    "" 'a' str-rfind 0 1 - = "rfind empty" check
+    "x" 'x' str-rfind 0 = "rfind single byte" check
+end
+
+proc test-cstrings in
+    "hello"c cstrlen 5 = "cstrlen" check
+    ""c cstrlen 0 = "cstrlen empty" check
+    "hello"c cstr-to-str "hello" streq "cstr to Str" check
+    ""c cstr-to-str "" streq "empty cstr to Str" check
+    "abc"c "abc"c cstreq "equal cstrings" check
+    "abc"c "ab"c cstreq lnot "different cstring lengths" check
+    "ab"c "abc"c cstreq lnot "different cstring lengths reversed" check
+    "abc"c "abd"c cstreq lnot "different cstring contents" check
+    ""c ""c cstreq "empty cstrings" check
+    ""c "a"c cstreq lnot "empty versus nonempty cstring" check
+end
+
+proc main in
+    0 test-failures !
+    test-characters
+    test-equality
+    test-affixes
+    test-views
+    test-delimiter
+    test-delimiter-2
+    test-predicate
+    test-rfind
+    test-cstrings
+    test-failures @ 0 != if 1 exit end
+end

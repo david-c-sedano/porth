@@ -1,8 +1,8 @@
 
 include "core.porth"
 
-// 8MB of temporary scratch buffer
-const TMP_CAP 8 1024 * 1024 * end
+// 256MB of temporary scratch buffer
+const TMP_CAP 256 1024 * 1024 * end
 memory tmp-start TMP_CAP end
 var tmp-size int end
 
@@ -127,7 +127,7 @@ in
   dup 0 = if
     drop
     buffer @ptr PUTU_BUFFER_CAP ptr+ 1 ptr-
-    '0' over !64
+    '0' over !8
     1 swap
   else
     buffer @ptr PUTU_BUFFER_CAP ptr+

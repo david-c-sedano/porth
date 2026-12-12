@@ -13,6 +13,3 @@ the CLI is also used for testing, so if you want to run tests just do
 ```
 python test.py run tests
 ```
-
-# TODO:
-Add `tmp_buffer.porth` and `string.porth` tests 

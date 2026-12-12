@@ -1,0 +1,140 @@
+
+include "core.porth"
+include "string.porth"
+include "tmp_buffer.porth"
+
+const FS_ERROR 0 1 - end
+
+// SYSCALLS 0-5 IN `std.porth`
+const GET_CWD      6 end
+const RESOLVE_PATH 7 end
+const IS_DIR       8 end
+const READ_FILE    9 end
+const WRITE_FILE  10 end
+const MKDIR       11 end
+const REMOVE_ITEM 12 end
+const RENAME_ITEM 13 end
+
+const FS_PATH_CAP 4096 end
+memory fs-cwd FS_PATH_CAP end
+memory fs-path FS_PATH_CAP end
+var fs-cwd-len int end
+
+proc fs-init -- bool in
+    fs-cwd-len @ 0 != if
+        true return
+    end
+
+    FS_PATH_CAP fs-cwd GET_CWD syscall2 
+    let n in
+        n FS_ERROR = if false return end
+        n 0 = n FS_PATH_CAP > lor if false return end
+        n fs-cwd-len !
+        true
+    end
+end
+
+proc cwd -- int ptr bool in 
+    fs-init if
+        fs-cwd-len @ fs-cwd true
+    else
+        str-null false
+    end
+end
+
+proc resolve-path int ptr -- int in 
+    let n p in
+        n 0 = if FS_ERROR return end
+        fs-init lnot if FS_ERROR return end
+        FS_PATH_CAP fs-path
+        fs-cwd-len @ fs-cwd
+        n p
+        RESOLVE_PATH syscall6 let size in
+            size FS_ERROR = if FS_ERROR return end
+            size 0 = size FS_PATH_CAP > lor if FS_ERROR return end
+            size
+        end
+    end
+end
+
+proc cd int ptr -- bool in 
+    resolve-path let n in 
+        n FS_ERROR = if false return end
+        n fs-path IS_DIR syscall2 1 != if false return end
+        n fs-path fs-cwd memcpy drop
+        n fs-cwd-len !
+        true
+    end
+end
+
+proc dir? int ptr -- bool in
+    resolve-path let n in
+        n FS_ERROR = if false return end
+        n fs-path IS_DIR syscall2 1 =
+    end
+end
+
+proc mkdir int ptr -- bool in
+    resolve-path let n in
+        n FS_ERROR = if false return end
+        n fs-path MKDIR syscall2 0 =
+    end
+end
+
+proc read-entire-file int ptr -- int ptr bool in
+    resolve-path let n in
+        n FS_ERROR = if str-null false return end
+
+        tmp-end TMP_CAP tmp-size @ - let dst cap in
+            cap dst n fs-path READ_FILE syscall4 let size in
+                size FS_ERROR = if str-null false return end
+                size cap > if str-null false return end
+                tmp-size @ size + tmp-size !
+                size dst true
+            end
+        end
+    end
+end
+
+proc write-entire-file int ptr int ptr -- bool in
+    let path-n path-p data-n data-p in
+        path-n path-p resolve-path let n in 
+            n FS_ERROR = if false return end
+            data-n data-p n fs-path WRITE_FILE syscall4 0 =
+        end
+    end
+end
+
+// `item` denotes either a directory (recursively nukes everything) or just a file
+proc remove-item int ptr -- bool in
+    resolve-path let n in 
+        n FS_ERROR = if false return end
+        n fs-path REMOVE_ITEM syscall2 0 =
+    end
+end
+
+proc rename-item int ptr int ptr -- bool in
+    let old-n old-p new-n new-p in
+        old-n old-p resolve-path let n in
+            n FS_ERROR = if false return end
+            
+            tmp-end let mark in
+                n tmp-alloc let saved in
+                    n fs-path saved memcpy drop
+
+                    new-n new-p resolve-path let m in
+                        m FS_ERROR = if
+                            mark tmp-rewind
+                            false return
+                        end
+
+                        n saved m fs-path
+                        RENAME_ITEM syscall4 0 =
+                        mark tmp-rewind
+                    end
+                end
+            end
+        end
+    end
+end
+

@@ -1,0 +1,89 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 0
+:b stdout 1825
+space: OK
+newline: OK
+carriage return: OK
+tab is not space: OK
+non-space: OK
+digit endpoints: OK
+digit boundaries: OK
+lowercase endpoints: OK
+uppercase endpoints: OK
+uppercase boundaries: OK
+lowercase boundaries: OK
+alphanumeric: OK
+underscore is not alphanumeric: OK
+equal strings: OK
+case sensitive: OK
+different lengths: OK
+last byte differs: OK
+first byte differs: OK
+empty equality: OK
+null equals empty: OK
+null not nonempty: OK
+matching prefix: OK
+wrong prefix: OK
+prefix too long: OK
+whole string prefix: OK
+empty prefix: OK
+empty prefix and input: OK
+prefix on empty input: OK
+matching suffix: OK
+wrong suffix: OK
+suffix too long: OK
+whole string suffix: OK
+empty suffix: OK
+empty suffix and input: OK
+suffix on empty input: OK
+Str round trip: OK
+nonempty Str: OK
+chop left: OK
+chop right: OK
+chop to empty: OK
+null Str: OK
+null Str data: OK
+trim left only: OK
+trim all whitespace: OK
+trim empty: OK
+trim without whitespace: OK
+chop first field: OK
+chop first remainder: OK
+chop consecutive delimiter: OK
+chop consecutive remainder: OK
+chop last field: OK
+chop trailing delimiter: OK
+chop empty source: OK
+chop absent delimiter: OK
+chop leading delimiter: OK
+split first delimiter: OK
+split missing delimiter: OK
+split leading delimiter: OK
+split trailing delimiter: OK
+split empty: OK
+chop by whitespace predicate: OK
+chop by custom predicate: OK
+predicate matches first byte: OK
+predicate never matches: OK
+predicate on empty input: OK
+rfind repeated character: OK
+rfind first byte: OK
+rfind middle byte: OK
+rfind missing character: OK
+rfind empty: OK
+rfind single byte: OK
+cstrlen: OK
+cstrlen empty: OK
+cstr to Str: OK
+empty cstr to Str: OK
+equal cstrings: OK
+different cstring lengths: OK
+different cstring lengths reversed: OK
+different cstring contents: OK
+empty cstrings: OK
+empty versus nonempty cstring: OK
+
+:b stderr 0
+

@@ -1,0 +1,32 @@
+include "std.porth"
+include "tmp_buffer.porth"
+
+proc main in
+    tmp-clean
+    PUTU_BUFFER_CAP 8 + tmp-alloc let base in
+        base PUTU_BUFFER_CAP ptr+ let guard in
+            8 0x5A guard memset drop
+            base tmp-rewind
+            0 tmp-utos let n p in
+                n 1 = p @8 '0' = land if
+                    "zero text: OK\n" puts
+                else
+                    "zero text: FAIL\n" puts
+                    1 exit
+                end
+            end
+            tmp-end guard ptr= if
+                "zero allocation size: OK\n" puts
+            else
+                "zero allocation size: FAIL\n" puts
+                1 exit
+            end
+            guard @64 0x5A5A5A5A5A5A5A5A = if
+                "zero guard: OK\n" puts
+            else
+                "zero guard: FAIL\n" puts
+                1 exit
+            end
+        end
+    end
+end

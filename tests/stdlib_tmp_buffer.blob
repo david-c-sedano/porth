@@ -1,0 +1,68 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 0
+:b stdout 1571
+memset returns destination: OK
+memset zero length: OK
+memset preserves guards: OK
+memset 8-byte chunk and tail: OK
+memset masks to byte: OK
+memcpy returns destination: OK
+memcpy chunk and tail: OK
+memcpy preserves guards: OK
+memcpy zero length: OK
+memcpy zero preserves data: OK
+memcpy exactly 8 bytes: OK
+memcpy short tail only: OK
+initial cursor: OK
+zero-size allocation: OK
+zero-size does not advance: OK
+first allocation address: OK
+allocation advances cursor: OK
+allocation is zeroed: OK
+adjacent allocations: OK
+second allocation zeroed: OK
+second allocation preserves first: OK
+rewind restores cursor: OK
+rewind reuses address: OK
+rewind to start: OK
+reuse first allocation: OK
+reuse clears old bytes: OK
+clean resets size: OK
+clean restores cursor: OK
+append returns start: OK
+append is contiguous: OK
+append contents: OK
+append size: OK
+empty append: OK
+empty append does not advance: OK
+C string contents: OK
+C string terminator: OK
+C string allocation includes terminator: OK
+empty C string terminator: OK
+empty C string allocates one byte: OK
+append pointer contents: OK
+append pointer size: OK
+build modeline: OK
+builder returns length and address: OK
+discard built string: OK
+empty builder: OK
+builder starts at current cursor: OK
+rewind preserves earlier string: OK
+utos zero: OK
+utos one: OK
+utos nine: OK
+utos ten: OK
+utos trailing zeros: OK
+utos ten digits: OK
+utos max signed int: OK
+utos max unsigned int: OK
+second conversion: OK
+second conversion preserves first: OK
+allocate exact capacity: OK
+exact capacity size: OK
+capacity endpoints zeroed: OK
+
+:b stderr 0
+

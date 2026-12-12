@@ -1,0 +1,179 @@
+include "std.porth"
+include "fs.porth"
+
+proc expect bool int ptr in
+    let ok n p in
+        ok lnot if
+            "FAIL: " eputs
+            n p eputs
+            "\n" eputs
+            1 exit
+        end
+    end
+end
+
+memory binary-data 4 end
+
+proc check-missing int ptr in
+    let n p in
+        tmp-size @ let before in
+            n p read-entire-file let size data ok in
+                ok lnot "missing file must fail" expect
+                size 0 = "failed read size" expect
+                data ?null "failed read pointer" expect
+            end
+            tmp-size @ before = "failed read changed tmp-size" expect
+        end
+    end
+end
+
+proc test-files in
+    "missing.txt" check-missing
+    "missing.txt" "x" write-entire-file "create file" expect
+    "missing.txt" remove-item "remove file" expect
+    "missing.txt" check-missing
+
+    "data.bin" "Hello, Porth!\n" write-entire-file "write text" expect
+    tmp-size @ let before in
+        "data.bin" read-entire-file let n p ok in
+            ok "read text" expect
+            n p "Hello, Porth!\n" streq "text contents" expect
+            tmp-size @ before n + = "read allocation size" expect
+        end
+        before tmp-size !
+    end
+
+    65 binary-data !8
+    0 binary-data 1 ptr+ !8
+    255 binary-data 2 ptr+ !8
+    10 binary-data 3 ptr+ !8
+    "data.bin" 4 binary-data write-entire-file "overwrite binary" expect
+    "data.bin" read-entire-file let n p ok in
+        ok "read binary" expect
+        n 4 = "overwrite must truncate" expect
+        n p 4 binary-data streq "binary contents" expect
+    end
+
+    "empty.bin" 0 NULL write-entire-file "write empty file" expect
+    tmp-size @ let before in
+        "empty.bin" read-entire-file let n p ok in
+            ok "read empty file" expect
+            n 0 = "empty file size" expect
+        end
+        tmp-size @ before = "empty read changed tmp-size" expect
+    end
+
+    tmp-size @ let before in
+        TMP_CAP 3 - tmp-size !
+        "data.bin" read-entire-file let n p ok in
+            ok lnot "read beyond capacity must fail" expect
+            n 0 = p ?null land "overflow result" expect
+        end
+        tmp-size @ TMP_CAP 3 - = "overflow changed tmp-size" expect
+
+        TMP_CAP 4 - tmp-size !
+        "data.bin" read-entire-file let n p ok in
+            ok "exact-fit read" expect
+            n p 4 binary-data streq "exact-fit contents" expect
+        end
+        tmp-size @ TMP_CAP = "exact-fit allocation" expect
+        before tmp-size !
+    end
+end
+
+proc test-paths in
+    "." dir? "current directory" expect
+    "data.bin" dir? lnot "file is not a directory" expect
+    "missing-dir" dir? lnot "missing directory" expect
+    0 NULL resolve-path FS_ERROR = "empty path must fail" expect
+
+    "nested" mkdir "mkdir nested" expect
+    "nested" dir? "nested exists" expect
+
+    cwd let n p ok in
+        ok "cwd before cd" expect
+        n p tmp-append let saved in
+            "nested/./.." resolve-path let size in
+                size FS_ERROR != "normalize path" expect
+                size fs-path n saved streq "normalized path" expect
+            end
+
+            "missing-dir" cd lnot "cd missing directory" expect
+            "data.bin" cd lnot "cd to file" expect
+            cwd let m q valid in
+                valid "cwd after failed cd" expect
+                m q n saved streq "failed cd changed cwd" expect
+            end
+
+            "nested" cd "cd nested" expect
+            cwd let m q valid in
+                valid "cwd nested" expect
+                m q dir? "absolute directory path" expect
+                m q n saved streq lnot "cd did not change cwd" expect
+            end
+            "relative.txt" "relative path" write-entire-file "relative write" expect
+            ".." cd "cd parent" expect
+            cwd let m q valid in
+                valid "cwd parent" expect
+                m q n saved streq "parent cwd" expect
+            end
+        end
+    end
+
+    "nested/relative.txt" read-entire-file let n p ok in
+        ok "relative file exists" expect
+        n p "relative path" streq "relative file contents" expect
+    end
+end
+
+proc test-rename-remove in
+    tmp-size @ let before in
+        "data.bin" "nested/moved.bin" rename-item "rename file" expect
+        tmp-size @ before = "rename leaked temporary memory" expect
+        "missing.txt" "not-created.txt" rename-item lnot "rename missing file" expect
+        tmp-size @ before = "failed rename leaked temporary memory" expect
+        "nested/moved.bin" 0 NULL rename-item lnot "rename to empty path" expect
+        tmp-size @ before = "failed path resolution leaked memory" expect
+    end
+
+    "data.bin" check-missing
+    "not-created.txt" check-missing
+    "nested/moved.bin" read-entire-file let n p ok in
+        ok "renamed file exists" expect
+        n p 4 binary-data streq "renamed file contents" expect
+    end
+
+    "nested" "renamed" rename-item "rename directory" expect
+    "nested" dir? lnot "old directory gone" expect
+    "renamed" dir? "new directory exists" expect
+    "renamed/child" mkdir "mkdir child" expect
+    "renamed/child/file" "recursive removal" write-entire-file "write child file" expect
+    "renamed" remove-item "recursive removal" expect
+    "renamed" dir? lnot "removed directory gone" expect
+    "renamed/child/file" check-missing
+    "empty.bin" remove-item "remove empty file" expect
+    "empty.bin" check-missing
+end
+
+proc main in
+    tmp-clean
+    cwd let n p ok in
+        ok "initial cwd" expect
+        n 0 > "nonempty cwd" expect
+        n p tmp-append let original in
+            ".porth-fs-test" dir? lnot "test directory already exists" expect
+            ".porth-fs-test" mkdir "create test directory" expect
+            ".porth-fs-test" cd "enter test directory" expect
+
+            test-files
+            test-paths
+            test-rename-remove
+
+            n original cd "restore initial cwd" expect
+            ".porth-fs-test" remove-item "remove test directory" expect
+            ".porth-fs-test" dir? lnot "test directory gone" expect
+        end
+    end
+    "fs: ok\n" puts
+end
+

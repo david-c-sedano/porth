@@ -7,6 +7,7 @@ const SLEEP       2 end
 const IS_TERMINAL 3 end
 const RAW_MODE    4 end
 const POLL_CHAR   5 end
+// SYSCALLS 6-11 in `file_and_dir.porth`
 
 const stdout 1 end
 const stderr 2 end

@@ -1,0 +1,175 @@
+include "std.porth"
+include "tmp_buffer.porth"
+
+var test-failures int end
+
+proc check bool int ptr in
+    let ok n s in
+        n s puts
+        ok if
+            ": OK\n" puts
+        else
+            ": FAIL\n" puts
+            test-failures @ 1 + test-failures !
+        end
+    end
+end
+
+proc bytes-equal int ptr ptr -- bool in
+    let n a b in
+        0 while dup n < do
+            let i in
+                a i ptr+ @8 b i ptr+ @8 != if false return end
+                i 1 +
+            end
+        end
+        drop true
+    end
+end
+
+proc same-text int ptr int ptr -- bool in
+    let n a m b in
+        n m = if n a b bytes-equal else false end
+    end
+end
+
+proc test-memory in
+    memory dst 32 end
+    32 '!' dst memset dst ptr= "memset returns destination" check
+    0 'X' dst memset drop
+    32 dst "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" swap drop bytes-equal "memset zero length" check
+    11 'x' dst 1 ptr+ memset drop
+    dst @8 '!' = dst 12 ptr+ @8 '!' = land "memset preserves guards" check
+    11 dst 1 ptr+ "xxxxxxxxxxx" swap drop bytes-equal "memset 8-byte chunk and tail" check
+    3 0x141 dst memset drop
+    3 dst "AAA" swap drop bytes-equal "memset masks to byte" check
+    32 '!' dst memset drop
+    "abcdefghijk" dst 1 ptr+ memcpy dst 1 ptr+ ptr= "memcpy returns destination" check
+    11 dst 1 ptr+ "abcdefghijk" swap drop bytes-equal "memcpy chunk and tail" check
+    dst @8 '!' = dst 12 ptr+ @8 '!' = land "memcpy preserves guards" check
+    0 NULL dst memcpy dst ptr= "memcpy zero length" check
+    dst @8 '!' = "memcpy zero preserves data" check
+    "12345678" dst memcpy drop
+    8 dst "12345678" swap drop bytes-equal "memcpy exactly 8 bytes" check
+    "abc" dst memcpy drop
+    3 dst "abc" swap drop bytes-equal "memcpy short tail only" check
+end
+
+proc test-allocation in
+    tmp-clean
+    tmp-end tmp-start ptr= "initial cursor" check
+    0 tmp-alloc tmp-start ptr= "zero-size allocation" check
+    tmp-size @ 0 = "zero-size does not advance" check
+    5 tmp-alloc let a in
+        a tmp-start ptr= "first allocation address" check
+        tmp-end a 5 ptr+ ptr= "allocation advances cursor" check
+        a @8 0 = a 4 ptr+ @8 0 = land "allocation is zeroed" check
+        5 'Q' a memset drop
+        9 tmp-alloc let b in
+            b a 5 ptr+ ptr= "adjacent allocations" check
+            b @64 0 = b 8 ptr+ @8 0 = land "second allocation zeroed" check
+            5 a "QQQQQ" swap drop bytes-equal "second allocation preserves first" check
+            b tmp-rewind
+            tmp-end b ptr= "rewind restores cursor" check
+            9 tmp-alloc b ptr= "rewind reuses address" check
+            a tmp-rewind
+            tmp-size @ 0 = "rewind to start" check
+            5 tmp-alloc let reused in
+                reused a ptr= "reuse first allocation" check
+                reused @8 0 = reused 4 ptr+ @8 0 = land "reuse clears old bytes" check
+            end
+        end
+    end
+    tmp-clean
+    tmp-size @ 0 = "clean resets size" check
+    tmp-end tmp-start ptr= "clean restores cursor" check
+end
+
+proc test-append in
+    tmp-clean
+    "abc" tmp-append let a in
+        "def" tmp-append let b in
+            a tmp-start ptr= "append returns start" check
+            b a 3 ptr+ ptr= "append is contiguous" check
+            6 a "abcdef" swap drop bytes-equal "append contents" check
+            tmp-size @ 6 = "append size" check
+            "" tmp-append tmp-end ptr= "empty append" check
+            tmp-size @ 6 = "empty append does not advance" check
+        end
+    end
+    tmp-clean
+    "hello" tmp-str-to-cstr let p in
+        5 p "hello" swap drop bytes-equal "C string contents" check
+        p 5 ptr+ @8 0 = "C string terminator" check
+        tmp-size @ 6 = "C string allocation includes terminator" check
+    end
+    "" tmp-str-to-cstr @8 0 = "empty C string terminator" check
+    tmp-size @ 7 = "empty C string allocates one byte" check
+    tmp-clean
+    tmp-start 123 ptr+ tmp-append-ptr
+    tmp-start @ptr tmp-start 123 ptr+ ptr= "append pointer contents" check
+    tmp-size @ sizeof(ptr) = "append pointer size" check
+end
+
+proc test-builder in
+    tmp-clean
+    tmp-str-begin let start in
+        "PMACS" tmp-str-append
+        " | " tmp-str-append
+        "normal" tmp-str-append
+        start tmp-str-end "PMACS | normal" same-text "build modeline" check
+        start tmp-str-end let n p in
+            n 14 = p start ptr= land "builder returns length and address" check
+        end
+        start tmp-rewind
+        tmp-size @ 0 = "discard built string" check
+    end
+    tmp-str-begin let start in
+        start tmp-str-end "" same-text "empty builder" check
+    end
+    "prefix" tmp-str-append
+    tmp-str-begin let start in
+        "suffix" tmp-str-append
+        start tmp-str-end "suffix" same-text "builder starts at current cursor" check
+        start tmp-rewind
+        6 tmp-start "prefix" swap drop bytes-equal "rewind preserves earlier string" check
+    end
+end
+
+proc test-utos in
+    tmp-clean
+    0 tmp-utos "0" same-text "utos zero" check
+    1 tmp-utos "1" same-text "utos one" check
+    9 tmp-utos "9" same-text "utos nine" check
+    10 tmp-utos "10" same-text "utos ten" check
+    1000 tmp-utos "1000" same-text "utos trailing zeros" check
+    1234567890 tmp-utos "1234567890" same-text "utos ten digits" check
+    9223372036854775807 tmp-utos "9223372036854775807" same-text "utos max signed int" check
+    0 1 - tmp-utos "18446744073709551615" same-text "utos max unsigned int" check
+    tmp-clean
+    123 tmp-utos let n p in
+        456 tmp-utos "456" same-text "second conversion" check
+        n p "123" same-text "second conversion preserves first" check
+    end
+end
+
+proc test-capacity in
+    tmp-clean
+    TMP_CAP tmp-alloc let p in
+        p tmp-start ptr= "allocate exact capacity" check
+        tmp-size @ TMP_CAP = "exact capacity size" check
+        p @8 0 = p TMP_CAP 1 - ptr+ @8 0 = land "capacity endpoints zeroed" check
+    end
+    tmp-clean
+end
+
+proc main in
+    0 test-failures !
+    test-memory
+    test-allocation
+    test-append
+    test-builder
+    test-utos
+    test-capacity
+    test-failures @ 0 != if 1 exit end
+end

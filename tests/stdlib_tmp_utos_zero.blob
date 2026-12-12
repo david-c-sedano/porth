@@ -1,0 +1,11 @@
+:i argc 0
+:b stdin 0
+
+:i returncode 0
+:b stdout 54
+zero text: OK
+zero allocation size: OK
+zero guard: OK
+
+:b stderr 0
+
