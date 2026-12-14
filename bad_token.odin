@@ -32,7 +32,7 @@ bad_token :: proc(c: ^Compiler, token: Token, msg: string, args: ..any) {
     underline := strings.repeat("^", span, allocator = c.allocator)
 
     if token.kind != .EOF {
-        log.errorf("%s:%d:%d: %s\n %s\n %s\x1b[31m%s\x1b[0m",
+        log.errorf("%s:%d:%d: %s\n %s\n %s%s",
             relative_path(token.file_path),
             token.start.line,
             token.start.column,
