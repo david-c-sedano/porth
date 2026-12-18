@@ -178,7 +178,7 @@ compile_file_into_ops :: proc(c: ^Compiler, path: string, include := Token{}) ->
     if include.kind != .INVALID {
         if active, found := c.includes[path]; found {
             if active {
-                bad_token(c, include, "cyclic include of file `%s`", path)
+                bad_token(c, include, "cyclic include")
                 return false
             }
             return true

@@ -4,8 +4,8 @@
 :i returncode 1
 :b stdout 0
 
-:b stderr 172
-tests/self_including_file.porth:1:1: cyclic include of file `C:\Users\bajoding\Porth\tests\self_including_file.porth`
+:b stderr 106
+tests/self_including_file.porth:1:1: cyclic include
  include "./tests/self_including_file.porth"
  ^^^^^^^
 
