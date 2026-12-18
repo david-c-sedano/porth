@@ -1,5 +1,6 @@
 
 include "core.porth"
+include "tmp_buffer.porth"
 
 const Str.count sizeof(u64) offset end
 const Str.data sizeof(ptr) offset end
@@ -261,6 +262,12 @@ in
   end
 end
 
+proc str-concat int ptr ptr -- ptr in
+    let n src dest in
+        n src dest memcpy n ptr+
+    end
+end
+
 // C STRINGS
 proc cstrlen ptr -- int in
   dup
@@ -289,4 +296,12 @@ proc cstreq ptr ptr -- bool in
     s2 @8 0 =
     land
   end
+end
+
+proc str-concat-cstr int ptr ptr -- ptr in
+    let n src dest in
+        n src dest dest cstrlen ptr+ str-concat
+        0 swap !8
+        dest
+    end
 end
